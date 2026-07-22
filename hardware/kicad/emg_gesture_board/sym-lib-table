@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "AD8226_lib")(type "KiCad")(uri "${KIPRJMOD}/libs/AD8226/AD8226BRZ.kicad_sym")(options "")(descr ""))
+)

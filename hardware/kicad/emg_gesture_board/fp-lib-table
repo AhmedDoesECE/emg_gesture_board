@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "AD8226")(type "KiCad")(uri "${KIPRJMOD}/libs/AD8226/ad8226.pretty")(options "")(descr ""))
+)

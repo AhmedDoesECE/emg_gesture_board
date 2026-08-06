@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/*
+  Semantic tokens map to light/dark palettes via CSS variables.
+  Toggle by setting class "dark" on <html> (see ThemeContext).
+*/
+
+@theme {
+  --color-canvas: var(--myo-canvas);
+  --color-surface: var(--myo-surface);
+  --color-surface-2: var(--myo-surface-2);
+  --color-fg: var(--myo-fg);
+  --color-muted: var(--myo-muted);
+  --color-subtle: var(--myo-subtle);
+  --color-accent: var(--myo-accent);
+  --color-on-accent: var(--myo-on-accent);
+  --color-border: var(--myo-border);
+  --color-channel-1: var(--myo-channel-1);
+  --color-channel-2: var(--myo-channel-2);
+  --color-danger: var(--myo-danger);
+  --color-warn: var(--myo-warn);
+
+  /* Aliases so existing class names keep working during the redesign */
+  --color-ink: var(--myo-canvas);
+  --color-ink-soft: var(--myo-canvas);
+  --color-ink-mid: var(--myo-surface);
+  --color-ink-elevated: var(--myo-surface-2);
+  --color-snow: var(--myo-fg);
+  --color-mist: var(--myo-subtle);
+  --color-fog: var(--myo-muted);
+
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --sidebar-width: 15.5rem;
+}
+
+/* —— Light mode (default) —— */
+:root {
+  --myo-canvas: #fff5f8;
+  --myo-surface: #ffffff;
+  --myo-surface-2: #fffafc;
+  --myo-fg: #2d1e24;
+  --myo-muted: #8a6b77;
+  --myo-subtle: #5c3f4a;
+  --myo-accent: #e60067;
+  --myo-on-accent: #ffffff;
+  --myo-border: #f2d6e1;
+  --myo-channel-1: #e60067;
+  --myo-channel-2: #9b5de5;
+  --myo-danger: #d62839;
+  --myo-warn: #c47a00;
+  --myo-glow: color-mix(in srgb, #e60067 14%, transparent);
+  --myo-sidebar: #ffffff;
+  color-scheme: light;
+}
+
+/* —— Dark mode —— */
+.dark {
+  --myo-canvas: #140c10;
+  --myo-surface: #201419;
+  --myo-surface-2: #2a1a22;
+  --myo-fg: #ffe6ef;
+  --myo-muted: #b892a0;
+  --myo-subtle: #e8c4d2;
+  --myo-accent: #ff3399;
+  --myo-on-accent: #140c10;
+  --myo-border: #3d242f;
+  --myo-channel-1: #ff3399;
+  --myo-channel-2: #c77dff;
+  --myo-danger: #ff6b81;
+  --myo-warn: #f0c14a;
+  --myo-glow: color-mix(in srgb, #ff3399 16%, transparent);
+  --myo-sidebar: #201419;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--myo-canvas);
+  color: var(--myo-fg);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--myo-accent) 35%, transparent);
+  color: var(--myo-fg);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, var(--myo-glow), transparent),
+    var(--myo-canvas);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.card {
+  background: var(--myo-surface);
+  border: 1px solid var(--myo-border);
+  border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

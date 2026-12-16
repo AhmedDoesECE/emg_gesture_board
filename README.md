@@ -1,38 +1,51 @@
 # EMG Gesture Acquisition Board
 
-This is a hand-solderable, two-channel surface EMG board I've been building, the kind of thing you'd use to read muscle activity from the forearm and turn it into something a microcontroller can actually work with. Started this after my first wearable project ran into assembly-cost walls I couldn't get past on my own. Wanted the next thing to be something I could build entirely with a soldering iron, my own two hands, and parts I could actually source and understand end to end.
+A surface EMG board I'm building to read muscle activity from my forearm and turn it into gestures a microcontroller can act on. It's the front end for a bigger goal: affordable, open myoelectric control for prosthetics and robotic hands.
 
-## Why this exists
+**Status (Dec 2026): rev 3 breadboard works.** On December 15, 2026, it picked up the first EMG signal from my own forearm: clenching produces bursts roughly 100× above the resting noise floor.
 
-Affordable myoelectric prosthetic control depends on decent EMG signal acquisition hardware, and a lot of what's out there is either a sealed single-channel black box or genuinely expensive lab equipment. This board is my attempt at something in between: real multi-channel acquisition, tunable, fully open, and something I can explain from the ground up because I derived almost every part of it by hand before building it.
+![First EMG from my forearm](docs/plots/2026-12-15_s4_first-emg.png)
 
-## What's actually on this board
+## Why rev 3 exists
 
-Two full EMG channels (electrode, instrumentation amp, bandpass filter, second-stage gain, then the STM32's ADC), a proper analog and digital ground split, a bias reference so the signal fits inside the ADC's window, an SPI color display for live waveform visualization, and the usual supporting cast: power regulation, SWD programming header, UART debug link.
+Revs 1 and 2 were a full PCB (STM32F401, AD8226, display, the works) designed in one go and never brought up. The first board died to a drag-solder failure on the LQFP64 MCU; the second sat unassembled. The lesson: I designed more than I could test.
 
-Everything's through-hole. That was non-negotiable from the start. I wanted to be able to build this myself, by hand, start to finish, not just design it and send it off to get assembled somewhere.
+Rev 3 flips that. I'm building it stage by stage on a breadboard, with a measurement that has to pass before the next stage starts, and every part is something I can explain and defend. The PCB comes only after the breadboard works. (Rev 2 files live in the `archive_rev2` folders.)
 
-## Where things stand right now
+## How it works
 
-- Schematic: done, ERC clean
-- PCB layout: done, DRC clean, ordered from JLCPCB, and now actually in hand
-- Enclosure: fully modeled in Fusion 360, at the printer now
-- Firmware: architecture fully planned, code not written yet
-- Companion app (MyoScope): scoped and in progress via Cursor
-- Components: mostly sourced. Big thanks to Hopeman Machine Shop for covering a huge chunk of the passives and lending me soldering tools, and to DigiKey for the precision parts, once a USPS mixup gets sorted out
+```
+electrodes → AD623 in-amp (G ≈ 10) → high-pass ~16 Hz → gain stage (≈ 79) → low-pass ~480 Hz → XIAO ESP32-S3 ADC → USB → MyoScope
+                     everything rides on a buffered 1.65 V reference (VREF)
+```
+
+| Block | Parts | What it does |
+|---|---|---|
+| VREF | 39k/39k divider + MCP6004 op-amp A follower | Mid-supply 1.65 V that holds steady under load |
+| Instrumentation amp | AD623, Rg = 10k + 1k | Amplifies the difference between two electrodes, rejects what they share |
+| High-pass | 1 µF + 10k | Blocks electrode DC offset and slow drift |
+| Gain stage | MCP6004 op-amp B, 160k / 2.05k | Brings microvolt EMG up to ADC scale |
+| Low-pass | 3.3k + 100 nF, op-amp D buffer | Removes content above EMG, anti-aliasing for 1 kHz sampling |
+| Digitizer | Seeed XIAO ESP32-S3 | Samples, streams to the laptop |
+
+Total gain is about 800. Single 3.3 V supply from the XIAO.
+
+**Safety:** electrodes go on skin only when nothing in the chain touches mains power (laptop on battery, or a USB power bank).
 
 ## Repo structure
 
-- `hardware/kicad/`, schematic and PCB files
-- `hardware/datasheets/`, component datasheets
-- `firmware/`, STM32 firmware (in progress)
-- `software/`, MyoScope, the companion visualization app
-- `docs/`, everything else: build log, design reasoning, BOM, shopping guides, firmware and enclosure walkthroughs, and a growing pile of notes to self
-
-## The docs are the real deal here
-
-I've tried to actually document why things are the way they are, not just what they are. `design-decisions.md` walks through the theory and reasoning behind every section of the circuit, and `build-log.md` is basically a running diary of the whole process, mistakes included. If you're trying to build something like this yourself, start there.
+- `docs/log.md`: build log, every checkpoint and every mistake
+- `docs/photos/`, `docs/plots/`: evidence for each checkpoint
+- `firmware/`: `sanity_sketch/` (Arduino test instrument); ESP-IDF + FreeRTOS firmware coming next
+- `software/myoscope/`: MyoScope, the web app (React, Web Serial) for live plotting and gesture display
+- `hardware/`: KiCad (rev 3 to come), datasheets, enclosure
+- `*/archive_rev2*`: the STM32 revision, kept for history
 
 ## What's next
 
-The board and most of the parts are in hand now, so the next step is working through a staged bring-up and debugging process rather than just powering the whole thing on and hoping. Then real firmware. Then, hopefully, watching an actual signal from my own arm show up on that little screen for the first time. After that, there's a whole second project waiting in the wings: turning this into something that can actually drive a robotic gripper. But one thing at a time.
+1. Confirm the signal is muscle, not cable motion; optimize pad placement
+2. ESP-IDF firmware: timer-driven 1 kHz sampling, FreeRTOS tasks
+3. MyoScope: live plot, envelope, REST / CLENCH badge
+4. Second channel → four gestures (rest, flex, extend, fist)
+5. Rev 3 PCB, all through-hole, then bring-up against the same checkpoints
+6. Later: TinyML gesture classification on the ESP32-S3

@@ -10,3 +10,23 @@ fp-info-cache
 # OS files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Secrets (keep only the example)
+.env
+.env.*
+!.env.example
+
+# Firmware build output (Arduino, PlatformIO, ESP-IDF)
+.pio/
+build/
+managed_components/
+sdkconfig.old
+
+# Web app
+node_modules/
+dist/
+
+# Supabase CLI local state
+software/myoscope/supabase/.temp/
+software/myoscope/supabase/.branches/

@@ -17,3 +17,8 @@
 - 🏁 Breadboard complete: all 5 checkpoints pass. Next: arm test (charger out!)
 - 🏁 S4 FIRST EMG FROM MY OWN FOREARM. Pads: two small ovals on the lower palm-side forearm (too close to the wrist, to be moved up), big pad on the pinky-side wrist bone as reference. Laptop on battery. Clenching gives swings of several hundred mV up to ~1 V vs a ±8 mV resting floor: ~100× the noise, even with low placement and a 100 Hz sanity sketch. Alhamdulillah. ⭐ (docs/plots/2026-12-15_s4_first-emg.png)
 - Next: confirm it's muscle, not cable motion (clench without moving arm/leads); move pads up to the muscle belly and compare; real 1 kHz firmware in ESP-IDF
+
+## 2026-12-22
+- ✅ H1 pads moved from the wrist (mostly tendon) to the mid-forearm muscle belly, palm side, centered; spots marked with pen for repeatable placement
+- ✅ H1 clench (arm still, cable taped) = fast, jagged ±200–300 mV, continuous; cable wiggle (arm relaxed) = slow, smooth drift and one ~200 mV dip. EMG and motion artifact are separable by frequency → plan: digital ~20 Hz high-pass + RMS envelope (docs/plots/2026-12-22_h1_clench.png, 2026-12-22_h1_cable-wiggle.png)
+- 🔧 Sanity sketch: delay(10) → delayMicroseconds(1000) for ~1 kHz streaming. Uploaded; Serial Monitor shows ~1660 mV at rest, streaming fast (after fixing: clicked Debug instead of Upload, wrong board profile, COM4 held open by Serial Monitor)
